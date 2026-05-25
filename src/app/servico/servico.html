@@ -1,0 +1,100 @@
+<main class="weather-page">
+  <section class="intro-band" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">API gratuita Open-Meteo</p>
+      <h1 id="page-title">Clima Essencial</h1>
+      <p>
+        O sistema recebe uma cidade, encontra suas coordenadas pela API de geocodificacao da
+        Open-Meteo e consulta a previsao atual. Serve para conferir temperatura, sensacao termica,
+        umidade, vento e chance de chuva em poucos segundos.
+      </p>
+    </div>
+
+    <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Ver API</a>
+  </section>
+
+  <section class="search-panel" aria-label="Busca de clima">
+    <form class="search-form" (ngSubmit)="search()">
+      <label for="city">Cidade</label>
+      <div class="search-row">
+        <input
+          id="city"
+          name="city"
+          type="search"
+          autocomplete="address-level2"
+          [(ngModel)]="query"
+          placeholder="Ex.: Sao Paulo"
+        />
+        <button type="submit" [disabled]="loading">
+          {{ loading ? 'Buscando...' : 'Consultar' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="city-list" aria-label="Cidades sugeridas">
+      <button *ngFor="let city of exampleCities; trackBy: trackByCity" type="button" (click)="useExample(city)">
+        {{ city }}
+      </button>
+    </div>
+  </section>
+
+  <p *ngIf="error" class="status-message" role="alert">{{ error }}</p>
+
+  <section *ngIf="weather as currentWeather; else emptyState" class="results-grid" aria-label="Resultado da previsao do tempo">
+    <article class="current-card">
+      <div class="current-heading">
+        <div>
+          <p>{{ currentWeather.location }}</p>
+          <h2>{{ currentWeather.city }}</h2>
+        </div>
+        <span>{{ currentWeather.label }}</span>
+      </div>
+
+      <div class="temperature-line">
+        <strong>{{ currentWeather.temperature }}&deg;C</strong>
+        <p>Sensacao de {{ currentWeather.feelsLike }}&deg;C</p>
+      </div>
+
+      <dl class="metrics-grid">
+        <div>
+          <dt>Umidade</dt>
+          <dd>{{ currentWeather.humidity }}%</dd>
+        </div>
+        <div>
+          <dt>Vento</dt>
+          <dd>{{ currentWeather.wind }} km/h</dd>
+        </div>
+        <div>
+          <dt>Chuva agora</dt>
+          <dd>{{ currentWeather.precipitation }} mm</dd>
+        </div>
+      </dl>
+
+      <p class="updated-at">Atualizado em {{ currentWeather.updatedAt }}</p>
+    </article>
+
+    <section class="forecast-panel" aria-labelledby="forecast-title">
+      <div class="forecast-heading">
+        <p>{{ currentWeather.country }}</p>
+        <h2 id="forecast-title">Proximos dias</h2>
+      </div>
+
+      <div class="forecast-list">
+        <article *ngFor="let day of currentWeather.days; trackBy: trackByDate">
+          <div>
+            <strong>{{ day.date }}</strong>
+            <span>{{ day.label }}</span>
+          </div>
+          <p>{{ day.min }}&deg; / {{ day.max }}&deg;</p>
+          <small>{{ day.rain }}% chuva</small>
+        </article>
+      </div>
+    </section>
+  </section>
+
+  <ng-template #emptyState>
+    <section *ngIf="!loading && !error" class="empty-state" aria-label="Estado inicial">
+      <p>Pesquise uma cidade para carregar a previsao em tempo real.</p>
+    </section>
+  </ng-template>
+</main>
